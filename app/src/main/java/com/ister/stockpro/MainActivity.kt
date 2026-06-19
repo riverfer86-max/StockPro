@@ -133,47 +133,61 @@ fun AppNavigation() {
             }
         }
 
-
-
-        // PANTALLA 3: EDICIÓN DE STOCK
+        // PANTALLA 2: CATÁLOGO DE INVENTARIO // Modificación UI
         composable(
-            route = "pantalla3/{id}",
-            arguments = listOf(navArgument("id") { type = NavType.IntType })
+            route = "pantalla2/{operario}",
+            arguments = listOf(navArgument("operario") { type = NavType.StringType })
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getInt("id") ?: 0
-            val producto = stockViewModel.obtenerProducto(id)
+            val operario = backStackEntry.arguments?.getString("operario") ?: "Desconocido"
+            var verSoloCritico by remember { mutableStateOf(false) }
 
-            if (producto != null) {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(producto.nombre, fontSize = 28.sp)
-                    Text(producto.descripcion, fontSize = 16.sp, color = Color.Gray, modifier = Modifier.padding(bottom = 20.dp))
-                    Text("Cantidad Actual: ${producto.stockActual}", fontSize = 24.sp)
+            val listaMostrar = if (verSoloCritico) {
+                stockViewModel.obtenerProductosEnRiesgo()
+            } else {
+                stockViewModel.productos
+            }
 
-                    Row(modifier = Modifier.padding(vertical = 24.dp)) {
-                        Button(
-                            onClick = { stockViewModel.actualizarStock(id, -1) },
-                            enabled = producto.stockActual > 0,
-                            modifier = Modifier.padding(end = 16.dp)
-                        ) {
-                            Text("-1", fontSize = 20.sp)
-                        }
-                        Button(
-                            onClick = { stockViewModel.actualizarStock(id, 1) }
-                        ) {
-                            Text("+1", fontSize = 20.sp)
-                        }
+            Scaffold(
+                floatingActionButton = {
+                    FloatingActionButton(onClick = { navController.navigate("pantalla4") }) {
+                        Text("Ver Reporte", modifier = Modifier.padding(horizontal = 12.dp))
+                    }
+                }
+            ) { padding ->
+                Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+                    Text("Operario activo: $operario", fontSize = 18.sp, modifier = Modifier.padding(16.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Button(onClick = { verSoloCritico = false }, modifier = Modifier.weight(1f)) { Text("Ver Todo") }
+                        Button(onClick = { verSoloCritico = true }, modifier = Modifier.weight(1f)) { Text("Stock Crítico") }
                     }
 
-                    Button(onClick = { navController.popBackStack() }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Guardar y Volver")
+                    LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                        items(listaMostrar) { producto ->
+                            Card(
+                                onClick = { navController.navigate("pantalla3/${producto.id}") },
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Text(producto.nombre, style = MaterialTheme.typography.titleMedium)
+                                    // SOLUCIÓN AL ERROR 2: Se añade la barra de escape '\' antes del '$'
+                                    Text("Precio Unitario: \$${producto.precio}")
+                                    Text(
+                                        text = "Stock: ${producto.stockActual}",
+                                        color = if (producto.stockActual < 5) Color.Red else Color.Unspecified
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
+
+
 
         // PANTALLA 4: REPORTE GENERAL
         composable("pantalla4") {
