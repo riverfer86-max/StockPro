@@ -187,38 +187,43 @@ fun AppNavigation() {
             }
         }
 
+        // PANTALLA 3: EDICIÓN DE STOCK // Cambio Edición.
+        composable(
+            route = "pantalla3/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getInt("id") ?: 0
+            val producto = stockViewModel.obtenerProducto(id)
 
+            if (producto != null) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(producto.nombre, fontSize = 28.sp)
+                    Text(producto.descripcion, fontSize = 16.sp, color = Color.Gray, modifier = Modifier.padding(bottom = 20.dp))
+                    Text("Cantidad Actual: ${producto.stockActual}", fontSize = 24.sp)
 
-        // PANTALLA 4: REPORTE GENERAL
-        composable("pantalla4") {
-            val totalInvertido = stockViewModel.calcularValorTotalInventario()
-            val totalSinStock = stockViewModel.obtenerTotalSinStock()
+                    Row(modifier = Modifier.padding(vertical = 24.dp)) {
+                        Button(
+                            onClick = { stockViewModel.actualizarStock(id, -1) },
+                            enabled = producto.stockActual > 0,
+                            modifier = Modifier.padding(end = 16.dp)
+                        ) {
+                            Text("-1", fontSize = 20.sp)
+                        }
+                        Button(
+                            onClick = { stockViewModel.actualizarStock(id, 1) }
+                        ) {
+                            Text("+1", fontSize = 20.sp)
+                        }
+                    }
 
-            Column(
-                modifier = Modifier.fillMaxSize().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text("Inversión Total de Inventario", fontSize = 20.sp)
-                Text(
-                    // SOLUCIÓN AL ERROR 3: Se añade la barra de escape '\' en el formato de texto
-                    text = String.format("\$%.2f", totalInvertido),
-                    fontSize = 42.sp,
-                    color = Color(0xFF2E7D32),
-                    modifier = Modifier.padding(bottom = 24.dp)
-                )
-
-                Text(
-                    text = "Productos agotados (Stock 0): $totalSinStock",
-                    fontSize = 18.sp,
-                    color = Color.Red
-                )
-
-                Spacer(modifier = Modifier.height(40.dp))
-                Button(onClick = { navController.popBackStack() }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Volver al Catálogo")
+                    Button(onClick = { navController.popBackStack() }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Guardar y Volver")
+                    }
                 }
             }
         }
-    }
-}
+
