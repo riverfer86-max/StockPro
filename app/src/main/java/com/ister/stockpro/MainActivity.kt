@@ -33,7 +33,49 @@ data class Producto(
     val stockActual: Int
 )
 
+// =================================================================
+// SECCIÓN 2: EL CEREBRO DE LA APP (Capa ViewModel)
+// =================================================================
+class StockViewModel : ViewModel() {
 
+    private val _productos = mutableStateListOf(
+        Producto(1, "Taladro Inalámbrico", "Taladro 20V con batería", 120.0, 10),
+        Producto(2, "Martillo Pro", "Martillo de acero forjado", 15.5, 3),
+        Producto(3, "Caja de Clavos", "Clavos de 2 pulgadas (100u)", 5.0, 50),
+        Producto(4, "Sierra Circular", "Sierra de disco 1500W", 85.0, 0),
+        Producto(5, "Cinta Métrica", "Cinta de 5 metros", 8.0, 4),
+        Producto(6, "Destornillador", "Juego de 6 piezas", 12.0, 15)
+    )
+
+    val productos: List<Producto> get() = _productos
+
+    fun obtenerProducto(id: Int): Producto? {
+        return _productos.find { it.id == id }
+    }
+
+    fun actualizarStock(id: Int, cambio: Int) {
+        val index = _productos.indexOfFirst { it.id == id }
+        if (index != -1) {
+            val producto = _productos[index]
+            val nuevoStock = producto.stockActual + cambio
+            if (nuevoStock >= 0) {
+                _productos[index] = producto.copy(stockActual = nuevoStock)
+            }
+        }
+    }
+
+    fun calcularValorTotalInventario(): Double {
+        return _productos.sumOf { it.precio * it.stockActual }
+    }
+
+    fun obtenerProductosEnRiesgo(): List<Producto> {
+        return _productos.filter { it.stockActual < 5 }
+    }
+
+    fun obtenerTotalSinStock(): Int {
+        return _productos.count { it.stockActual == 0 }
+    }
+}
 
 // =================================================================
 // SECCIÓN 3: ACTIVIDAD PRINCIPAL (Capa Vista - Entry Point)
@@ -91,59 +133,7 @@ fun AppNavigation() {
             }
         }
 
-        // PANTALLA 2: CATÁLOGO DE INVENTARIO
-        composable(
-            route = "pantalla2/{operario}",
-            arguments = listOf(navArgument("operario") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val operario = backStackEntry.arguments?.getString("operario") ?: "Desconocido"
-            var verSoloCritico by remember { mutableStateOf(false) }
 
-            val listaMostrar = if (verSoloCritico) {
-                stockViewModel.obtenerProductosEnRiesgo()
-            } else {
-                stockViewModel.productos
-            }
-
-            Scaffold(
-                floatingActionButton = {
-                    FloatingActionButton(onClick = { navController.navigate("pantalla4") }) {
-                        Text("Ver Reporte", modifier = Modifier.padding(horizontal = 12.dp))
-                    }
-                }
-            ) { padding ->
-                Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-                    Text("Operario activo: $operario", fontSize = 18.sp, modifier = Modifier.padding(16.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Button(onClick = { verSoloCritico = false }, modifier = Modifier.weight(1f)) { Text("Ver Todo") }
-                        Button(onClick = { verSoloCritico = true }, modifier = Modifier.weight(1f)) { Text("Stock Crítico") }
-                    }
-
-                    LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-                        items(listaMostrar) { producto ->
-                            Card(
-                                onClick = { navController.navigate("pantalla3/${producto.id}") },
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(producto.nombre, style = MaterialTheme.typography.titleMedium)
-                                    // SOLUCIÓN AL ERROR 2: Se añade la barra de escape '\' antes del '$'
-                                    Text("Precio Unitario: \$${producto.precio}")
-                                    Text(
-                                        text = "Stock: ${producto.stockActual}",
-                                        color = if (producto.stockActual < 5) Color.Red else Color.Unspecified
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
 
         // PANTALLA 3: EDICIÓN DE STOCK
         composable(
