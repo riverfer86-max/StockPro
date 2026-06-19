@@ -22,51 +22,18 @@ import androidx.navigation.navArgument
 // SOLUCIÓN AL ERROR 1: Importamos el tema generado por Android Studio
 import com.ister.stockpro.ui.theme.StockProTheme
 
-
-
 // =================================================================
-// SECCIÓN 2: EL CEREBRO DE LA APP (Capa ViewModel)
+// SECCIÓN 1: EL MODELO DE DATOS (Capa Model)
 // =================================================================
-class StockViewModel : ViewModel() {
+data class Producto(
+    val id: Int,
+    val nombre: String,
+    val descripcion: String,
+    val precio: Double,
+    val stockActual: Int
+)
 
-    private val _productos = mutableStateListOf(
-        Producto(1, "Taladro Inalámbrico", "Taladro 20V con batería", 120.0, 10),
-        Producto(2, "Martillo Pro", "Martillo de acero forjado", 15.5, 3),
-        Producto(3, "Caja de Clavos", "Clavos de 2 pulgadas (100u)", 5.0, 50),
-        Producto(4, "Sierra Circular", "Sierra de disco 1500W", 85.0, 0),
-        Producto(5, "Cinta Métrica", "Cinta de 5 metros", 8.0, 4),
-        Producto(6, "Destornillador", "Juego de 6 piezas", 12.0, 15)
-    )
 
-    val productos: List<Producto> get() = _productos
-
-    fun obtenerProducto(id: Int): Producto? {
-        return _productos.find { it.id == id }
-    }
-
-    fun actualizarStock(id: Int, cambio: Int) {
-        val index = _productos.indexOfFirst { it.id == id }
-        if (index != -1) {
-            val producto = _productos[index]
-            val nuevoStock = producto.stockActual + cambio
-            if (nuevoStock >= 0) {
-                _productos[index] = producto.copy(stockActual = nuevoStock)
-            }
-        }
-    }
-
-    fun calcularValorTotalInventario(): Double {
-        return _productos.sumOf { it.precio * it.stockActual }
-    }
-
-    fun obtenerProductosEnRiesgo(): List<Producto> {
-        return _productos.filter { it.stockActual < 5 }
-    }
-
-    fun obtenerTotalSinStock(): Int {
-        return _productos.count { it.stockActual == 0 }
-    }
-}
 
 // =================================================================
 // SECCIÓN 3: ACTIVIDAD PRINCIPAL (Capa Vista - Entry Point)
