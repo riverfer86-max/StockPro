@@ -1,4 +1,4 @@
-package com.ister.stockpro
+ package com.ister.stockpro
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -22,16 +22,7 @@ import androidx.navigation.navArgument
 // SOLUCIÓN AL ERROR 1: Importamos el tema generado por Android Studio
 import com.ister.stockpro.ui.theme.StockProTheme
 
-// =================================================================
-// SECCIÓN 1: EL MODELO DE DATOS (Capa Model)
-// =================================================================
-data class Producto(
-    val id: Int,
-    val nombre: String,
-    val descripcion: String,
-    val precio: Double,
-    val stockActual: Int
-)
+
 
 // =================================================================
 // SECCIÓN 2: EL CEREBRO DE LA APP (Capa ViewModel)
